@@ -9,7 +9,7 @@
 
 <body>
 
-<main>
+<main th:attr="data-lecture-auto=${lectureAuto == true}">
     <div class="shell">
 
         <!-- Barre latérale : historique -->
@@ -99,7 +99,7 @@
                         <!-- Réponse de l'IA : Markdown converti puis nettoyé par chat.js -->
                         <th:block th:unless="${m.typeMessage.name() == 'UTILISATEUR'}">
                             <div class="who" th:text="${courante.modele.nom}">Modèle</div>
-                            <div class="md" th:text="${m.contenu}">Réponse</div>
+                            <div class="md message-assistant" th:text="${m.contenu}">Réponse</div>
                         </th:block>
                     </div>
                 </th:block>
@@ -164,6 +164,7 @@
     <script th:src="@{/vendor/js/marked.min.js}"></script>
     <script th:src="@{/vendor/js/purify.min.js}"></script>
     <script th:src="@{/js/chat.js}"></script>
+    <script th:src="@{/js/textToSpeech.js}"></script>
 </main>
 
 </body>

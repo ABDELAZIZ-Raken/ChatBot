@@ -38,6 +38,7 @@ class SecurityConfig {
                     // Administration : réservée au rôle ROLE_ADMIN
                     .requestMatchers("/administration/**", "/plan-du-site").hasRole("ADMIN")
 
+                    .requestMatchers("/admin/**").hasRole("ADMIN")
                     // Tout le reste nécessite d'être connecté (doit rester en dernier)
                     .anyRequest().authenticated()
             }
@@ -50,11 +51,13 @@ class SecurityConfig {
                     .defaultSuccessUrl("/chat", true)
                     .failureUrl("/login?error")
                     .permitAll()
+
             }
             .logout { logout ->
                 logout
                     .logoutSuccessUrl("/login?logout")
                     .permitAll()
+
             }
 
         return http.build()

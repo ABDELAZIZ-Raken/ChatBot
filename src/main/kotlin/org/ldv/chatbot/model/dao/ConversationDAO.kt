@@ -14,5 +14,6 @@ interface ConversationDAO : JpaRepository<Conversation, Long> {
     fun findByIdAndUtilisateur(id: Long, utilisateur: Utilisateur): Conversation?
 
     // Utilisé par l'administration
-    fun countByModele(modele: ModeleIA): Long
+    fun countByModele(modele: ModeleIA): Long fun existsByModele(modele: ModeleIA): Boolean
+
 }

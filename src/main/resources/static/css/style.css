@@ -761,8 +761,8 @@ dd { margin: 0; font-size: 14px; }
 /* Message d'erreur de l'administration (maquette : #nt) */
 .bandeau {
     padding: 10px 20px;
-    background: var(--soft);
-    color: var(--red);
+    background: #f0ffed;
+    color: #34eb6b ;
     font-size: 14px;
     font-weight: 600;
     border-bottom: 1px solid var(--line);

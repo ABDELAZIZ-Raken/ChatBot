@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.server.ResponseStatusException
+import org.springframework.web.servlet.mvc.support.RedirectAttributes
 import java.time.LocalDateTime
 
 @Controller
@@ -61,11 +62,8 @@ class ChatController(
 
         // Uniquement les conversations de l'utilisateur connecté
         val conversations =
-            // ❌ ce que tu as
             conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur)
 
-// ✅ ce qu'il faut
-        conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur)
         // Conversation choisie dans l'URL (/chat?id=2), sinon la plus récente
         val courante = conversations.firstOrNull { it.id == id } ?: conversations.firstOrNull()
 
@@ -109,7 +107,8 @@ class ChatController(
     fun envoyerMessage(
         @PathVariable id: Long,
         @RequestParam(defaultValue = "") texte: String,
-        authentication: Authentication
+        authentication: Authentication,
+        redirectAttributes: RedirectAttributes
     ): String {
         val utilisateur = getUtilisateurConnecte(authentication)
         val conversation = getConversationDe(id, utilisateur)
@@ -133,12 +132,14 @@ class ChatController(
         )
 
         // 2. On interroge l'IA du modèle de la conversation
+        var reponseReussie = true
         val reponse = try {
             iaServiceFactory
                 .getService(conversation.modele)
                 .envoyerPrompt(prompt, conversation.modele)
         } catch (e: Exception) {
             logger.error("Erreur lors de l'appel à l'IA", e)
+            reponseReussie = false
             "Désolé, le modèle n'a pas pu répondre pour le moment."
         }
 
@@ -155,6 +156,12 @@ class ChatController(
         // 4. La conversation remonte en haut de la liste
         conversation.dateDerniereModification = LocalDateTime.now()
         conversationDAO.save(conversation)
+
+        // 5. Lecture vocale de la réponse : valable pour la page suivante seulement,
+        //    et uniquement si l'IA a vraiment répondu
+        if (reponseReussie) {
+            redirectAttributes.addFlashAttribute("lectureAuto", true)
+        }
 
         return "redirect:/chat?id=$id"
     }
