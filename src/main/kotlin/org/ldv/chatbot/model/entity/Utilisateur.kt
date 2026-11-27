@@ -32,7 +32,6 @@ class Utilisateur(
     @ManyToOne
     @JoinColumn(name = "role_id")
     var role: Role,
-    // TODO : association avec Conversation (partie IX)
 
     @OneToMany(mappedBy = "utilisateur", cascade = [CascadeType.REMOVE], orphanRemoval = true)
 

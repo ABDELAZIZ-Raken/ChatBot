@@ -114,6 +114,15 @@ class DataInitializer(
                     motDePasse = passwordEncoder.encode("user123")!!,
                     role = roleUser)
             )
+
+            utilisateurDAO.save(
+                Utilisateur(
+                    nom = "Raken",
+                    prenom = "ABDELAZIZ",
+                    email = "r@email.com",
+                    motDePasse = passwordEncoder.encode("r123")!!,
+                    role = roleAdmin)
+            )
         }
 
 

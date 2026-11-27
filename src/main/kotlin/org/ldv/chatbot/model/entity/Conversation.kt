@@ -31,7 +31,13 @@ class Conversation(
     // Le modèle choisi à la création : il ne change plus ensuite
     @ManyToOne
     @JoinColumn(name = "modele_id", nullable = false)
-    var modele: ModeleIA
+    var modele: ModeleIA,
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "utilisateur_id", nullable = false)
+    var utilisateur: Utilisateur
+
+
 ) {
 
     // Les messages de la conversation, du plus ancien au plus récent.
@@ -39,4 +45,6 @@ class Conversation(
     @OneToMany(mappedBy = "conversation", cascade = [CascadeType.ALL], orphanRemoval = true)
     @OrderBy("dateCreation ASC")
     var messages: MutableList<Message> = mutableListOf()
+
+
 }

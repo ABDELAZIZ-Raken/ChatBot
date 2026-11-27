@@ -27,7 +27,7 @@
        th:classappend="${page == 'plan'} ? 'on'">Plan du site</a>
 
     <span class="who"
-          th:text="${utilisateur != null ? (utilisateur.estAdmin ? 'Administrateur · ' : 'Utilisateur · ') + utilisateur.email : 'Visiteur'}">Visiteur</span>
+          th:text="${utilisateur != null ? utilisateur.prenom + ' ' + utilisateur.nom + ' · ' + utilisateur.role.nom : 'Visiteur'}">Visiteur</span>
 
     <form class="top-form" th:if="${utilisateur != null}"
           th:action="@{/logout}" method="post">

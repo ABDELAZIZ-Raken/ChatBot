@@ -3,23 +3,24 @@ package org.ldv.chatbot.controller
 import org.ldv.chatbot.model.dao.ConversationDAO
 import org.ldv.chatbot.model.dao.MessageDAO
 import org.ldv.chatbot.model.dao.ModeleIADAO
+import org.ldv.chatbot.model.dao.UtilisateurDAO
 import org.ldv.chatbot.model.entity.Conversation
 import org.ldv.chatbot.model.entity.Message
 import org.ldv.chatbot.model.entity.TypeMessage
+import org.ldv.chatbot.model.entity.Utilisateur
 import org.ldv.chatbot.service.IAServiceFactory
 import org.slf4j.LoggerFactory
+import org.springframework.http.HttpStatus
+import org.springframework.security.core.Authentication
+import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDateTime
-import org.ldv.chatbot.model.dao.UtilisateurDAO
-import org.ldv.chatbot.model.entity.Utilisateur
-import org.springframework.security.core.Authentication
-import org.springframework.security.core.userdetails.UsernameNotFoundException
-
 
 @Controller
 class ChatController(
@@ -28,18 +29,23 @@ class ChatController(
     private val modeleIADAO: ModeleIADAO,
     private val iaServiceFactory: IAServiceFactory,
     private val utilisateurDAO: UtilisateurDAO
-)
-
-{
+) {
 
     private val logger = LoggerFactory.getLogger(ChatController::class.java)
 
     // Titre donné quand l'élève n'en saisit pas : il est remplacé par son 1er message
     private val titreParDefaut = "Nouvelle conversation"
+
     // Retrouve l'utilisateur connecté à partir de l'objet Authentication de Spring Security
     private fun getUtilisateurConnecte(authentication: Authentication): Utilisateur {
         return utilisateurDAO.findByEmailIgnoreCase(authentication.name)
             ?: throw UsernameNotFoundException("Utilisateur introuvable")
+    }
+
+    // Retrouve une conversation QUI APPARTIENT à l'utilisateur, sinon erreur 404 (protection IDOR)
+    private fun getConversationDe(id: Long, utilisateur: Utilisateur): Conversation {
+        return conversationDAO.findByIdAndUtilisateur(id, utilisateur)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation introuvable")
     }
 
     // ----- Afficher le chat -----
@@ -50,11 +56,16 @@ class ChatController(
         model: Model,
         authentication: Authentication
     ): String {
-        // Récupère l'utilisateur de la session et le donne à la vue
         val utilisateur = getUtilisateurConnecte(authentication)
         model.addAttribute("utilisateur", utilisateur)
 
-        val conversations = conversationDAO.findAllByOrderByDateDerniereModificationDesc()
+        // Uniquement les conversations de l'utilisateur connecté
+        val conversations =
+            // ❌ ce que tu as
+            conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur)
+
+// ✅ ce qu'il faut
+        conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur)
         // Conversation choisie dans l'URL (/chat?id=2), sinon la plus récente
         val courante = conversations.firstOrNull { it.id == id } ?: conversations.firstOrNull()
 
@@ -70,8 +81,11 @@ class ChatController(
     @PostMapping("/chat/nouvelle")
     fun nouvelleConversation(
         @RequestParam modeleId: Long,
-        @RequestParam(defaultValue = "") titre: String
+        @RequestParam(defaultValue = "") titre: String,
+        authentication: Authentication
     ): String {
+        val utilisateur = getUtilisateurConnecte(authentication)
+
         // Le modèle doit exister et être actif
         val modele = modeleIADAO.findById(modeleId).orElse(null)
         if (modele == null || !modele.actif) return "redirect:/chat"
@@ -82,7 +96,8 @@ class ChatController(
                 titre = titre.trim().ifEmpty { titreParDefaut },
                 dateCreation = maintenant,
                 dateDerniereModification = maintenant,
-                modele = modele
+                modele = modele,
+                utilisateur = utilisateur   // le propriétaire vient de la session, jamais du formulaire
             )
         )
         return "redirect:/chat?id=${conversation.id}"
@@ -93,10 +108,11 @@ class ChatController(
     @PostMapping("/chat/{id}/message")
     fun envoyerMessage(
         @PathVariable id: Long,
-        @RequestParam(defaultValue = "") texte: String
+        @RequestParam(defaultValue = "") texte: String,
+        authentication: Authentication
     ): String {
-        val conversation = conversationDAO.findById(id).orElse(null)
-            ?: return "redirect:/chat"
+        val utilisateur = getUtilisateurConnecte(authentication)
+        val conversation = getConversationDe(id, utilisateur)
 
         val prompt = texte.trim()
         if (prompt.isEmpty()) return "redirect:/chat?id=$id"
@@ -146,8 +162,13 @@ class ChatController(
     // ----- Supprimer une conversation -----
 
     @PostMapping("/chat/{id}/supprimer")
-    fun supprimerConversation(@PathVariable id: Long): String {
-        conversationDAO.deleteById(id)   // ses messages sont supprimés avec elle
+    fun supprimerConversation(
+        @PathVariable id: Long,
+        authentication: Authentication
+    ): String {
+        val utilisateur = getUtilisateurConnecte(authentication)
+        val conversation = getConversationDe(id, utilisateur)   // 404 si ce n'est pas la sienne
+        conversationDAO.delete(conversation)                    // ses messages sont supprimés avec elle
         return "redirect:/chat"
     }
 }
