@@ -109,8 +109,18 @@
             <!-- Zone de saisie -->
             <div class="compose">
 
+                <!-- Message d'erreur (ex. modèle désactivé) -->
+                <p class="bandeau bandeau-erreur" role="alert" th:if="${erreur != null}" th:text="${erreur}">Erreur</p>
+
+                <!-- Modèle désactivé par l'administrateur : saisie bloquée -->
+                <div th:if="${courante != null and !courante.modele.actif}">
+                    <input aria-label="Votre message" disabled
+                           placeholder="Ce modèle a été désactivé : créez une nouvelle conversation.">
+                    <button class="btn" type="button" disabled>Envoyer</button>
+                </div>
+
                 <!-- Conversation existante : envoi d'un message -->
-                <form method="post" th:if="${courante != null}"
+                <form method="post" th:if="${courante != null and courante.modele.actif}"
                       th:action="@{/chat/{id}/message(id=${courante.id})}">
                     <div>
                         <input id="inp" name="texte" autocomplete="off"

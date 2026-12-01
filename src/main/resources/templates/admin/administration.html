@@ -47,9 +47,14 @@
                     </button>
                 </div>
 
-                <!-- Message d'erreur (ex. suppression refusée) -->
+                <!-- Message de succès -->
                 <div class="bandeau" role="status" th:if="${succes != null}" th:text="${succes}">
                     Message
+                </div>
+
+                <!-- Message d'erreur (ex. suppression refusée) -->
+                <div class="bandeau bandeau-erreur" role="alert" th:if="${erreur != null}" th:text="${erreur}">
+                    Erreur
                 </div>
 
                 <div class="page">

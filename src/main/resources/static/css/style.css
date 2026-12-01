@@ -767,6 +767,11 @@ dd { margin: 0; font-size: 14px; }
     font-weight: 600;
     border-bottom: 1px solid var(--line);
 }
+/* Variante rouge pour les erreurs (ex. suppression refusée) */
+.bandeau-erreur {
+    background: #fdecec;
+    color: #c62828;
+}
 /* Logo d'un modèle dans le tableau d'administration */
 .logo-modele {
     width: 28px;

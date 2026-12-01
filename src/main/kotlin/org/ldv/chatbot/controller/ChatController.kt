@@ -113,6 +113,15 @@ class ChatController(
         val utilisateur = getUtilisateurConnecte(authentication)
         val conversation = getConversationDe(id, utilisateur)
 
+        // Un modèle désactivé par l'administrateur ne répond plus, même dans une conversation existante
+        if (!conversation.modele.actif) {
+            redirectAttributes.addFlashAttribute(
+                "erreur",
+                "Ce modèle a été désactivé par l'administrateur : créez une nouvelle conversation avec un autre modèle."
+            )
+            return "redirect:/chat?id=$id"
+        }
+
         val prompt = texte.trim()
         if (prompt.isEmpty()) return "redirect:/chat?id=$id"
 
