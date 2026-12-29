@@ -18,20 +18,34 @@ J'ai développé Tunis'IA pendant mon BTS SIO, option SLAM. L'idée : discuter a
 
 ## Ce que fait l'application
 
-**Côté utilisateur**
-- Choisir un modèle d'IA pour chaque conversation
-- Retrouver et supprimer ses conversations
-- Lire des réponses mises en forme (titres, listes, code)
-- Écouter la réponse : elle est lue à voix haute par le navigateur
+<table>
+<tr>
+<td width="50%" valign="top">
 
-**Côté administrateur**
-- Ajouter, modifier, désactiver ou supprimer un modèle, avec son logo
-- Rechercher et filtrer les modèles par fournisseur
-- Voir les comptes et supprimer un utilisateur
+<img src="docs/images/choix-du-modele.png" width="100%" alt="Fenêtre de choix du modèle d'IA">
 
-| Choix du modèle | Administration | Accueil |
-|---|---|---|
-| ![Fenêtre de choix du modèle](docs/images/choix-du-modele.png) | ![Gestion des modèles d'IA](docs/images/administration.png) | ![Page d'accueil](docs/images/accueil.png) |
+### Pour l'utilisateur
+
+- Choisir son IA à chaque conversation
+- Retrouver et supprimer ses échanges
+- Lire des réponses mises en forme
+- Écouter la réponse à voix haute
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/images/administration.png" width="100%" alt="Page d'administration des modèles d'IA">
+
+### Pour l'administrateur
+
+- Ajouter, modifier ou supprimer un modèle
+- Activer ou désactiver un modèle
+- Rechercher et filtrer par fournisseur
+- Voir et supprimer des comptes
+
+</td>
+</tr>
+</table>
 
 ## Comment ça marche
 
